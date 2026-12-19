@@ -82,13 +82,13 @@
 </div>
 <div class="explain-step">
 <h3>Мини‑пример из курса: Ridge и Lasso</h3>
-<p><strong>Вопрос:</strong> как меняются ошибка на тесте и число ненулевых весов при регуляризации? Для учебного прогона возьмите <a href="https://github.com/AssylbekGizatov/tech-orda-course-by-assylbek-additional-materials/blob/main/week_07_linear_regression/practice/02_regularization_lab.ipynb">ноутбук Week 07</a> и подставьте факты из собственного запуска. Отсутствующее значение оставьте пустым.</p>
+<p><strong>Вопрос:</strong> как меняются ошибка на тесте и число коэффициентов, равных нулю при регуляризации? Для учебного прогона возьмите <a href="https://github.com/AssylbekGizatov/tech-orda-course-by-assylbek-additional-materials/blob/main/week_07_linear_regression/practice/02_regularization_lab.ipynb">ноутбук Week 07</a> и подставьте факты из собственного запуска. Отсутствующее значение оставьте пустым.</p>
 <div class="code-head"><span>ШАБЛОН ЖУРНАЛА · MARKDOWN</span><button class="copy" type="button">Скопировать</button></div>
 <pre><code>Вопрос: как регуляризация меняет ошибку и коэффициенты?
 Датасет / версия:
 Размеры train и test:
 Как выбраны признаки и параметры:
-Модель | alpha | l1_ratio (если есть) | test MAE | ненулевые веса
+Модель | alpha | l1_ratio (если есть) | test MAE | нулевые коэффициенты
 Ridge  |       | —                     |          |
 Lasso  |       | —                     |          |
 Ограничения эксперимента:
@@ -110,14 +110,13 @@ conda activate paper_orchestra
 python -m pip install -r requirements.txt
 mkdir -p my_materials
 python paper_writing_cli.py --help</code></pre>
-<p><strong>02 · Настройка.</strong> Создайте локальный <code>.env</code> по <a href="https://github.com/google-research/paper-orchestra#installation">README проекта</a>. Для Gemini в документации предусмотрен <code>GEMINI_API_KEY</code> или настройки Vertex AI; для OpenAI используется <code>OPENAI_API_KEY</code>. Если выбираете другую модель, сверьте в <code>--help</code>, чем задать модель для письма и для редакторского прохода. Не добавляйте ключи в репозиторий. Затраты и лимиты зависят от выбранного провайдера.</p>
-<p><strong>03 · Черновик.</strong> Положите журнал и описание эксперимента в <code>my_materials</code>. Сначала запустите без генерации графиков, чтобы проверить, как текст передаёт ваши числа; в документации она выключена по умолчанию.</p>
+<p><strong>02 · Настройка.</strong> Создайте локальный <code>.env</code> по <a href="https://github.com/google-research/paper-orchestra#installation">README проекта</a>. Пример ниже использует модели Gemini по умолчанию: нужен <code>GEMINI_API_KEY</code> или доступ через Vertex AI. Если используете OpenAI, одного <code>OPENAI_API_KEY</code> недостаточно: укажите доступные вам модели явно через <code>--writer_model_name</code> и <code>--reflection_model_name</code>. Не добавляйте ключи в репозиторий. Затраты и лимиты зависят от выбранного провайдера.</p>
+<p><strong>03 · Черновик.</strong> Сохраните описание задачи, данных и метода как <code>my_materials/idea_sparse.md</code>, а шаблон журнала, заполненный результатами, как <code>my_materials/experimental_log.md</code>. Это имена, которые CLI ищет по умолчанию. Сначала запустите без генерации графиков, чтобы проверить, как текст передаёт ваши числа; в документации она выключена по умолчанию.</p>
 <div class="code-head"><span>03 · КОМАНДА ЗАПУСКА</span><button class="copy" type="button">Скопировать</button></div>
 <pre><code>python paper_writing_cli.py \
   --raw_materials_dir ./my_materials \
-  --latex_template_dir ./templates/cvpr2025 \
-  --output_dir ./draft_output</code></pre>
-<details><summary>Как включить графики и найти результат?</summary><p>Для отдельного прогона добавьте <code>--use_plotting true</code> и выберите новую выходную папку для сравнения. Откройте полученные файлы в выходной папке; если PDF не собрался, начните с журнала ошибок LaTeX. Наличие PDF подтверждает сборку, а не корректность результатов.</p></details>
+  --latex_template_dir ./templates/cvpr2025</code></pre>
+<details><summary>Как включить графики и найти результат?</summary><p>Без <code>--output_dir</code> программа создаёт выходную папку автоматически. Если указываете путь вручную, берите новый для каждого прогона: часть файлов при повторном запуске в той же папке заменяется. Для прогона с графиками добавьте <code>--use_plotting true</code>. Откройте полученные файлы в выходной папке; если PDF не собрался, начните с журнала ошибок LaTeX. Наличие PDF подтверждает сборку, а не корректность результатов.</p></details>
 </section>
 
 <section id="review">
