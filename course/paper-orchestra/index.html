@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101110">
+<meta name="description" content="Практический разбор PaperOrchestra для Tech Orda: пять агентов, подготовка экспериментов, запуск и проверка LaTeX-черновика.">
+<title>PaperOrchestra · Гизатов Асылбек · Tech Orda</title>
+<link rel="stylesheet" href="/course/style.css">
+<style>
+  #top h1{font-size:clamp(34px,7.6vw,76px);overflow-wrap:anywhere}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0}
+  .actions a{padding:8px 13px;border:1px solid var(--line);background:var(--panel);border-radius:5px;font-size:14px}
+  .actions a:first-child{border-color:var(--mint)}
+  .pipeline{list-style:none;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .pipeline li{padding:12px;background:var(--panel);border-top:2px solid var(--accent);font-size:13px}
+  .pipeline b{display:block;color:var(--mint)}
+  .audit{display:grid;gap:11px;color:var(--text)}
+  .audit label{display:flex;align-items:baseline;gap:8px}
+  .audit input{accent-color:var(--mint)}
+  @media print{.actions a{padding:0;border:0;background:transparent}.pipeline li{break-inside:avoid}#review{break-inside:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">К содержанию</a>
+<div id="progress" aria-hidden="true"></div>
+<header><a class="brand" href="/course/">BRAINCODE<span> / FIELD NOTES</span></a><a class="download" href="/course/#extra-materials">← Материалы курса</a></header>
+<div class="shell">
+<aside>
+<small>ML &amp; AI / TECH ORDA</small>
+<nav aria-label="Оглавление">
+<a href="#top">Обзор</a><a href="#agents">01 Как работают агенты</a><a href="#inputs">02 Что подготовить</a><a href="#run">03 Локальный запуск</a><a href="#review">04 Проверка черновика</a><a href="#evidence">05 Что показали авторы</a><a href="#faq">Вопросы</a><a href="#sources">Источники</a>
+</nav>
+<p>Гизатов Асылбек<br>BrainCode Academy</p>
+<button id="theme" type="button">Светлая тема</button>
+<button type="button" onclick="window.print()">Печать / PDF</button>
+</aside>
+<main>
+<article aria-labelledby="title">
+<div class="hero" id="top">
+<div class="eyebrow">TECH ORDA / ИНСТРУМЕНТЫ ИССЛЕДОВАТЕЛЯ</div>
+<h1 id="title">Paper<em>Orchestra</em></h1>
+<p class="lead">Как превратить журнал экспериментов в черновик научной статьи и проверить, что ни одна цифра не потеряла связь с данными.</p>
+<p class="muted">Учебный разбор · Гизатов Асылбек</p>
+<div class="actions" aria-label="Быстрые переходы">
+<a href="#run">Перейти к запуску ↓</a>
+<a href="https://github.com/google-research/paper-orchestra">Код проекта ↗</a>
+<a href="https://arxiv.org/abs/2604.05018">Статья авторов ↗</a>
+<a href="https://yiwen-song.github.io/paper_orchestra/">Примеры рукописей ↗</a>
+</div>
+<p class="callout">Это исследовательский проект команды Google Cloud AI Research, а не официально поддерживаемый сервис Google. Эта страница объясняет процесс: она не запускает модель и не принимает данные или API‑ключи.</p>
+</div>
+
+<section id="agents">
+<div class="eyebrow">01 / АРХИТЕКТУРА</div>
+<h2>Одна рукопись, пять ролей</h2>
+<p>Начинаем не с запроса «напиши статью», а с материалов уже проведённого исследования. На входе идея, протокол и результаты. На выходе черновик LaTeX по выбранному шаблону. Между ними несколько ролей, а не пять независимых авторов.</p>
+<ol class="pipeline">
+<li><b>01 · План</b>Структура и вопросы</li>
+<li><b>02 · Литература</b>Поиск и ссылки</li>
+<li><b>03 · Графики</b>Визуализация результатов</li>
+<li><b>04 · Текст</b>Разделы и таблицы</li>
+<li><b>05 · Правка</b>Замечания и редактура</li>
+</ol>
+<p class="muted">Это схема ролей, не строгий порядок вызовов. Подготовка обзора и визуализаций может идти параллельно.</p>
+<dl>
+<dt><strong>Outline Agent</strong></dt><dd>Определяет, какой вопрос отвечает каждый раздел, что вынести в таблицу и где нужны источники.</dd>
+<dt><strong>Literature Review Agent</strong></dt><dd>Подбирает работы и библиографию. Наличие DOI или записи в базе не доказывает, что статья поддерживает конкретное утверждение.</dd>
+<dt><strong>Plotting Agent</strong></dt><dd>Помогает строить графики и схемы. Он не должен заполнять отсутствующие наблюдения красивыми значениями.</dd>
+<dt><strong>Section Writing Agent</strong></dt><dd>Связывает методы, результаты, графики и ссылки в LaTeX-разделы.</dd>
+<dt><strong>Content Refinement Agent</strong></dt><dd>Ищет несогласованности и правит текст. Такая редактура не заменяет ни воспроизведение эксперимента, ни рецензию.</dd>
+</dl>
+<p><a href="https://yiwen-song.github.io/paper_orchestra/">Схема и примеры на странице проекта ↗</a></p>
+</section>
+
+<section id="inputs">
+<div class="eyebrow">02 / ИСХОДНЫЕ МАТЕРИАЛЫ</div>
+<h2>Что дать на вход</h2>
+<div class="two">
+<div><h3>Вопрос и протокол</h3><p>Опишите задачу, данные и ограничения. Зафиксируйте разбиение, метрику, модели и настройки. Не просите агента додумывать отсутствующие детали.</p></div>
+<div><h3>Результаты и шаблон</h3><p>Приложите сохранённые метрики, подписи к графикам и LaTeX-шаблон. Для каждой строки результатов укажите, на каком наборе и при каких условиях она рассчитана.</p></div>
+</div>
+<div class="explain-step">
+<h3>Мини‑пример из курса: Ridge и Lasso</h3>
+<p><strong>Вопрос:</strong> как меняются ошибка на тесте и число ненулевых весов при регуляризации? Для учебного прогона возьмите <a href="https://github.com/AssylbekGizatov/tech-orda-course-by-assylbek-additional-materials/blob/main/week_07_linear_regression/practice/02_regularization_lab.ipynb">ноутбук Week 07</a> и подставьте факты из собственного запуска. Отсутствующее значение оставьте пустым.</p>
+<div class="code-head"><span>ШАБЛОН ЖУРНАЛА · MARKDOWN</span><button class="copy" type="button">Скопировать</button></div>
+<pre><code>Вопрос: как регуляризация меняет ошибку и коэффициенты?
+Датасет / версия:
+Размеры train и test:
+Как выбраны признаки и параметры:
+Модель | alpha | l1_ratio (если есть) | test MAE | ненулевые веса
+Ridge  |       | —                     |          |
+Lasso  |       | —                     |          |
+Ограничения эксперимента:
+Как повторить расчёт (ноутбук и ячейка):</code></pre>
+<p>Если Lasso обнулил коэффициент, это вывод о конкретной модели при выбранном штрафе. Это не доказательство, что признак не связан с целевой переменной и тем более не влияет на неё причинно.</p>
+</div>
+<p class="callout">Для первого запуска используйте открытые или обезличенные материалы. При вызове внешнего API часть материалов обрабатывается провайдером. Не передавайте рабочие файлы, неопубликованные данные или данные участников без разрешения.</p>
+</section>
+
+<section id="run">
+<div class="eyebrow">03 / ПРАКТИКА</div>
+<h2>Запуск на своём компьютере</h2>
+<p>Понадобятся Git, Conda, доступ к выбранной модели и папка с исходными материалами. Для сборки PDF может понадобиться локальный LaTeX. Ниже запуск через CLI; для интерфейса в браузере есть <a href="https://github.com/google-research/paper-orchestra/tree/main/frontend">инструкция по локальному Streamlit</a>.</p>
+<div class="code-head"><span>01 · УСТАНОВКА</span><button class="copy" type="button">Скопировать</button></div>
+<pre><code>git clone https://github.com/google-research/paper-orchestra.git
+cd paper-orchestra
+conda create -n paper_orchestra python=3.11
+conda activate paper_orchestra
+python -m pip install -r requirements.txt
+mkdir -p my_materials
+python paper_writing_cli.py --help</code></pre>
+<p><strong>02 · Настройка.</strong> Создайте локальный <code>.env</code> по <a href="https://github.com/google-research/paper-orchestra#installation">README проекта</a>. Для Gemini в документации предусмотрен <code>GEMINI_API_KEY</code> или настройки Vertex AI; для OpenAI используется <code>OPENAI_API_KEY</code>. Если выбираете другую модель, сверьте в <code>--help</code>, чем задать модель для письма и для редакторского прохода. Не добавляйте ключи в репозиторий. Затраты и лимиты зависят от выбранного провайдера.</p>
+<p><strong>03 · Черновик.</strong> Положите журнал и описание эксперимента в <code>my_materials</code>. Сначала запустите без генерации графиков, чтобы проверить, как текст передаёт ваши числа; в документации она выключена по умолчанию.</p>
+<div class="code-head"><span>03 · КОМАНДА ЗАПУСКА</span><button class="copy" type="button">Скопировать</button></div>
+<pre><code>python paper_writing_cli.py \
+  --raw_materials_dir ./my_materials \
+  --latex_template_dir ./templates/cvpr2025 \
+  --output_dir ./draft_output</code></pre>
+<details><summary>Как включить графики и найти результат?</summary><p>Для отдельного прогона добавьте <code>--use_plotting true</code> и выберите новую выходную папку для сравнения. Откройте полученные файлы в выходной папке; если PDF не собрался, начните с журнала ошибок LaTeX. Наличие PDF подтверждает сборку, а не корректность результатов.</p></details>
+</section>
+
+<section id="review">
+<div class="eyebrow">04 / ЧЕК-ЛИСТ</div>
+<h2>Проверка перед тем, как показать черновик</h2>
+<p>Начните с самой сильной фразы в разделе Results. Найдите число в исходном файле и проверьте, следует ли из него именно то, что написано.</p>
+<div class="audit" role="group" aria-label="Проверка качества черновика">
+<label><input type="checkbox"> Цифры, единицы, округление и выборка совпадают с журналом.</label>
+<label><input type="checkbox"> График воспроизводится из данных; оси и подписи не вводят в заблуждение.</label>
+<label><input type="checkbox"> В каждой цитате проверены источник и то, что именно он утверждает.</label>
+<label><input type="checkbox"> Метод, метрики и ограничения можно объяснить без помощи модели.</label>
+<label><input type="checkbox"> Использование ИИ раскрыто, если этого требует журнал, конференция или учебная программа.</label>
+</div>
+</section>
+
+<section id="evidence">
+<div class="eyebrow">05 / ИССЛЕДОВАНИЕ</div>
+<h2>Что именно сравнивали авторы</h2>
+<p><a href="https://huggingface.co/datasets/yiwen-song/PaperWritingBench">PaperWritingBench</a> включает восстановленные исходные материалы для 200 работ CVPR 2025 и ICLR 2025. Идея и результаты берутся из существующих работ, чтобы сравнить системы на задаче <em>написания</em>: как из предоставленных фактов получается рукопись.</p>
+<p>В сравнении с другими автоматическими системами у PaperOrchestra было преимущество, особенно по работе с литературой. Это не проверка способности делать научные открытия, подтверждение всех сгенерированных ссылок или гарантия приёма статьи. Метод оценки и примеры см. в <a href="https://arxiv.org/abs/2604.05018">работе авторов</a>.</p>
+</section>
+
+<section id="faq">
+<div class="eyebrow">ВОПРОСЫ</div>
+<h2>Три вещи, которые легко перепутать</h2>
+<details><summary>Можно ли дать одну тему без результатов?</summary><p>Тему можно использовать для плана. Для раздела Results нужны реальные результаты; отсутствующие эксперименты не заменяются сгенерированным текстом.</p></details>
+<details><summary>Почему не просто написать всё в одном чате?</summary><p>Для абзаца или плана одного чата может хватить. Разделение ролей помогает при большой рукописи, где нужно одновременно согласовать числа, литературу, таблицы и LaTeX. За это платим настройкой и дополнительными вызовами модели.</p></details>
+<details><summary>Можно ли отправить черновик как есть?</summary><p>Нет. Проверьте факты, методологию и источники, обсудите текст с соавторами и сверьтесь с правилами площадки по ИИ.</p></details>
+</section>
+
+<section id="sources">
+<div class="eyebrow">ССЫЛКИ</div>
+<h2>Куда идти дальше</h2>
+<div class="links">
+<a href="https://github.com/google-research/paper-orchestra">Документация и исходный код ↗</a>
+<a href="https://arxiv.org/abs/2604.05018">Научная работа · Song и соавторы ↗</a>
+<a href="https://yiwen-song.github.io/paper_orchestra/">Галерея примеров на сайте авторов ↗</a>
+<a href="https://huggingface.co/datasets/yiwen-song/PaperWritingBench">Датасет PaperWritingBench ↗</a>
+<a href="https://neuromayak.com/instrukcii/neyroset-dlya-nauchnoy-stati-paperorchestra/?utm_source=instagram&amp;utm_medium=social&amp;utm_campaign=ReelsZavod&amp;utm_content=statya">Ссылка для дополнительного чтения · Нейромаяк ↗</a>
+</div>
+</section>
+</article>
+<footer>Гизатов Асылбек · BrainCode Academy · Tech Orda<br><a href="/course/">← Каталог курса</a> · <a href="#top">Наверх ↑</a></footer>
+</main>
+</div>
+<script src="/course/app.js"></script>
+</body>
+</html>
